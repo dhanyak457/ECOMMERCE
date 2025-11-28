@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Product Details</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .product-detail {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: flex;
+      gap: 40px;
+    }
+    .product-image {
+      flex: 1;
+      max-width: 500px;
+    }
+    .product-image img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+    .product-info {
+      flex: 1;
+    }
+    .product-title {
+      font-size: 2em;
+      margin-bottom: 10px;
+    }
+    .product-description {
+      font-size: 1.1em;
+      color: #666;
+      margin: 20px 0;
+    }
+    .product-price {
+      font-size: 1.5em;
+      color: #2c3e50;
+      margin: 20px 0;
+    }
+    .quantity-selector {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 0;
+    }
+    .quantity-selector button {
+      padding: 5px 10px;
+      font-size: 1.2em;
+      cursor: pointer;
+    }
+    .quantity-selector input {
+      width: 60px;
+      padding: 5px;
+      text-align: center;
+      font-size: 1.1em;
+    }
+    .add-to-cart {
+      background-color: #2ecc71;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-size: 1.1em;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: background-color 0.3s;
+    }
+    .add-to-cart:hover {
+      background-color: #27ae60;
+    }
+    .back-link {
+      display: inline-block;
+      margin: 20px;
+      color: #3498db;
+      text-decoration: none;
+      font-size: 1.1em;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="back-link">← Back to Products</a>
+  <div id="product" class="product-detail"></div>
+
+  <script>
+    const id = new URLSearchParams(location.search).get('id');
+    
+    function updateQuantity(change) {
+      const input = document.getElementById('quantity');
+      const newValue = Math.max(1, parseInt(input.value) + change);
+      input.value = newValue;
+    }
+
+    async function loadProduct() {
+      try {
+        const res = await fetch('http://localhost:4000/api/products/' + id);
+        if (!res.ok) throw new Error('Product not found');
+        
+        const p = await res.json();
+        document.title = p.title + ' - Product Details';
+        
+        document.getElementById('product').innerHTML = `
+          <div class="product-image">
+            <img src="${p.image && p.image.startsWith('/') ? 'http://localhost:4000' + p.image : p.image}" alt="${p.title}">
+          </div>
+          <div class="product-info">
+            <h1 class="product-title">${p.title}</h1>
+            <p class="product-description">${p.description}</p>
+            <div class="product-price">$${p.price.toFixed(2)}</div>
+            <div><strong>Category:</strong> ${p.category || '—'}</div>
+            <div><strong>Availability:</strong> <span id="stock" data-stock="${p.stock || 0}">${p.stock > 0 ? p.stock + ' in stock' : 'Out of stock'}</span></div>
+            <div class="quantity-selector">
+              <button onclick="updateQuantity(-1)">-</button>
+              <input type="number" id="quantity" value="1" min="1">
+              <button onclick="updateQuantity(1)">+</button>
+            </div>
+            <button id="add" class="add-to-cart">Add to Cart</button>
+            <div id="related" style="margin-top:30px"></div>
+          </div>
+        `;
+
+        document.getElementById('add').onclick = () => {
+          const quantity = parseInt(document.getElementById('quantity').value);
+          const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+          const existing = cart.find(i => i.id === p.id);
+          
+          if (existing) {
+            existing.qty += quantity;
+          } else {
+            cart.push({ 
+              id: p.id, 
+              title: p.title, 
+              price: p.price, 
+              qty: quantity 
+            });
+          }
+          
+          localStorage.setItem('cart', JSON.stringify(cart));
+          const message = `Added ${quantity} ${quantity === 1 ? 'item' : 'items'} to cart!`;
+          
+          // Create and show a toast notification
+          const toast = document.createElement('div');
+          toast.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2ecc71;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 5px;
+            animation: slideIn 0.5s, fadeOut 0.5s 2s forwards;
+          `;
+          toast.textContent = message;
+          document.body.appendChild(toast);
+          
+          setTimeout(() => toast.remove(), 2500);
+        };
+      } catch (error) {
+        document.getElementById('product').innerHTML = `
+          <div style="text-align: center; padding: 40px;">
+            <h2>Product Not Found</h2>
+            <p>Sorry, we couldn't find the product you're looking for.</p>
+          </div>
+        `;
+      }
+    }
+
+    loadProduct();
+    
+    function updateQuantity(change) {
+      const input = document.getElementById('quantity');
+      const stockEl = document.getElementById('stock');
+      const current = parseInt(input.value) || 1;
+      const stock = stockEl ? parseInt(stockEl.dataset.stock) : Infinity;
+      const newValue = Math.max(1, Math.min(stock, current + change));
+      input.value = newValue;
+    }
+
+    // update cart count in header if page includes it
+    function refreshCartCount() {
+      const countEl = document.getElementById('cart-count');
+      if (!countEl) return;
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      countEl.innerText = count;
+    }
+
+    async function loadProduct() {
+      try {
+        const res = await fetch('http://localhost:4000/api/products/' + id);
+        if (!res.ok) throw new Error('Product not found');
+
+        const p = await res.json();
+        document.title = p.title + ' - Product Details';
+
+        const imgSrc = p.image && (p.image.startsWith('http://') || p.image.startsWith('https://')) ? p.image : ('http://localhost:4000' + p.image);
+
+        document.getElementById('product').innerHTML = `
+          <div class="product-image">
+            <img src="${imgSrc}" alt="${p.title}">
+          </div>
+          <div class="product-info">
+            <h1 class="product-title">${p.title}</h1>
+            <div><strong>Category:</strong> ${p.category || '—'}</div>
+            <p class="product-description">${p.description}</p>
+            <div class="product-price">$${parseFloat(p.price).toFixed(2)}</div>
+            <div><strong>Availability:</strong> <span id="stock" data-stock="${p.stock || 0}">${p.stock > 0 ? p.stock + ' in stock' : 'Out of stock'}</span></div>
+            <div class="quantity-selector">
+              <button onclick="updateQuantity(-1)">-</button>
+              <input type="number" id="quantity" value="1" min="1">
+              <button onclick="updateQuantity(1)">+</button>
+            </div>
+            <button id="add" class="add-to-cart">Add to Cart</button>
+            <div id="related" style="margin-top:30px"></div>
+          </div>
+        `;
+
+        const addBtn = document.getElementById('add');
+        const stockEl = document.getElementById('stock');
+        const available = stockEl ? parseInt(stockEl.dataset.stock) : Infinity;
+        if (available <= 0) {
+          addBtn.disabled = true;
+          addBtn.innerText = 'Out of stock';
+        }
+
+        addBtn.onclick = () => {
+          const quantity = Math.max(1, parseInt(document.getElementById('quantity').value) || 1);
+          const stockNow = stockEl ? parseInt(stockEl.dataset.stock) : Infinity;
+          if (quantity > stockNow) return alert('Requested quantity exceeds stock');
+
+          const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+          const existing = cart.find(i => i.id === p.id);
+
+          if (existing) {
+            existing.qty = Math.min((existing.qty || 0) + quantity, stockNow);
+          } else {
+            cart.push({ id: p.id, title: p.title, price: p.price, qty: quantity });
+          }
+
+          localStorage.setItem('cart', JSON.stringify(cart));
+          refreshCartCount();
+
+          // decrement displayed stock (UI only)
+          if (stockEl && Number.isFinite(stockNow)) {
+            const newStock = Math.max(0, stockNow - quantity);
+            stockEl.dataset.stock = newStock;
+            stockEl.innerText = newStock > 0 ? newStock + ' in stock' : 'Out of stock';
+            if (newStock <= 0) {
+              addBtn.disabled = true;
+              addBtn.innerText = 'Out of stock';
+            }
+          }
+
+          const message = `Added ${quantity} ${quantity === 1 ? 'item' : 'items'} to cart!`;
+          const toast = document.createElement('div');
+          toast.style.cssText = `
+            position: fixed; bottom: 20px; right: 20px; background: #2ecc71; color: white; padding: 12px 18px; border-radius: 5px; z-index:9999;
+          `;
+          toast.textContent = message;
+          document.body.appendChild(toast);
+          setTimeout(() => toast.remove(), 2200);
+        };
+
+        // load related products (same category)
+        if (p.category) {
+          try {
+            const relRes = await fetch('http://localhost:4000/api/products?category=' + encodeURIComponent(p.category));
+            if (relRes.ok) {
+              const rel = await relRes.json();
+              const others = rel.filter(o => o.id !== p.id).slice(0,3);
+              if (others.length) {
+                const relEl = document.getElementById('related');
+                relEl.innerHTML = '<h3>Related products</h3>';
+                const row = document.createElement('div');
+                row.style.display = 'flex'; row.style.gap = '12px';
+                others.forEach(o => {
+                  const box = document.createElement('div');
+                  box.style.width = '120px'; box.style.textAlign='center';
+                  const src = o.image && (o.image.startsWith('http') ? o.image : 'http://localhost:4000' + o.image);
+                  box.innerHTML = `<a href="product.html?id=${o.id}"><img src="${src}" style="width:100%;height:auto;border-radius:4px"><div style="font-size:0.9em">${o.title}</div></a>`;
+                  row.appendChild(box);
+                });
+                relEl.appendChild(row);
+              }
+            }
+          } catch (e) { /* ignore related errors */ }
+        }
+
+      } catch (error) {
+        document.getElementById('product').innerHTML = `
+          <div style="text-align: center; padding: 40px;">
+            <h2>Product Not Found</h2>
+            <p>Sorry, we couldn't find the product you're looking for.</p>
+          </div>
+        `;
+      }
+    }
+
+    loadProduct();
+  </script>
+</body>
+</html>

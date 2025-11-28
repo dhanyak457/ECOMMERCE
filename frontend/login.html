@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Login - Simple Store</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="overlay">
+    <header>
+      <h1>🛒 Simple Store</h1>
+      <nav>
+        <a href="index.html">🏠 Home</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="auth">
+        <div class="auth-container">
+          <!-- LOGIN BOX -->
+          <div class="auth-box">
+            <h2>Login</h2>
+            <form id="login-form">
+              <input type="email" name="email" placeholder="Email" required>
+              <input type="password" name="password" placeholder="Password" required>
+              <button type="submit">Login</button>
+            </form>
+          </div>
+
+          <!-- REGISTER BOX -->
+          <div class="auth-box">
+            <h2>Register</h2>
+            <form id="register-form">
+              <input type="text" name="name" placeholder="Name" required>
+              <input type="email" name="email" placeholder="Email" required>
+              <input type="password" name="password" placeholder="Password" required>
+              <button type="submit">Register</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      © 2025 Simple Store — All Rights Reserved
+    </footer>
+  </div>
+
+  <script src="login.js"></script>
+</body>
+</html>

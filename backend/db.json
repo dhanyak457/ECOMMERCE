@@ -1,0 +1,103 @@
+{
+  "products": [
+    {
+      "id": "p-QOh6UK",
+      "title": "Blue T-Shirt",
+      "price": 19.99,
+      "description": "Soft cotton T-shirt",
+      "image": "https://via.placeholder.com/150"
+    },
+    {
+      "id": "p-ef4UwG",
+      "title": "Sneakers",
+      "price": 49.99,
+      "description": "Comfortable running shoes",
+      "image": "https://via.placeholder.com/150"
+    },
+    {
+      "id": "p-OvNCmm",
+      "title": "Backpack",
+      "price": 34.99,
+      "description": "Durable everyday backpack",
+      "image": "https://via.placeholder.com/150"
+    }
+  ],
+  "users": [
+    {
+      "id": "u-tnVPJGOM",
+      "name": "Dhanya Kumari K",
+      "email": "dhanyak457@gmail.com",
+      "passwordHash": "$2a$10$taVCBbZGMGaIciG7/AGiZ.4HrwNgBgCGBq3vEYGBs/BDlU8pzaO4C"
+    }
+  ],
+  "orders": [
+    {
+      "id": "o-v5xexa6j",
+      "userId": null,
+      "items": [
+    {
+          "id": "p-QOh6UK",
+          "title": "Blue T-Shirt",
+          "price": 19.99,
+          "qty": 1
+        }
+      ],
+      "total": 19.99,
+      "createdAt": "2025-11-02T08:31:06.312Z"
+    },
+    {
+      "id": "o-oVpPDEYQ",
+      "userId": null,
+      "items": [
+    {
+          "id": "p-QOh6UK",
+          "title": "Blue T-Shirt",
+          "price": 19.99,
+          "qty": 1
+        }
+      ],
+      "total": 19.99,
+      "createdAt": "2025-11-02T14:29:57.497Z"
+    },
+    {
+      "id": "o-VtOiG1gU",
+      "userId": null,
+      "items": [
+    {
+          "id": "p-OvNCmm",
+          "title": "Backpack",
+          "price": 34.99,
+          "qty": 2
+        },
+        {
+          "id": "p-QOh6UK",
+          "title": "Blue T-Shirt",
+          "price": 19.99,
+          "qty": 1
+    },
+    {
+          "id": "p-ef4UwG",
+          "title": "Sneakers",
+          "price": 49.99,
+          "qty": 1
+        }
+      ],
+      "total": 139.96,
+      "createdAt": "2025-11-02T15:54:41.495Z"
+    },
+    {
+      "id": "o-i3jnpVzR",
+      "userId": "u-tnVPJGOM",
+      "items": [
+    {
+          "id": "p-OvNCmm",
+          "title": "Backpack",
+          "price": 34.99,
+          "qty": 2
+    }
+  ],
+      "total": 69.98,
+      "createdAt": "2025-11-02T15:59:36.323Z"
+    }
+  ]
+}

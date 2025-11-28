@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Product</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1><a href="index.html" style="color:white;text-decoration:none;">🛍️ Simple Store</a></h1>
+  </header>
+
+  <main style="padding: 20px; max-width: 500px; margin: auto;">
+    <h2>Add a New Product</h2>
+    <form id="product-form" enctype="multipart/form-data">
+      <label>Product Name</label>
+      <input type="text" id="title" required><br><br>
+
+      <label>Price</label>
+      <input type="number" id="price" step="0.01" required><br><br>
+
+      <label>Description</label>
+      <textarea id="description" required></textarea><br><br>
+
+      <label>Image</label>
+      <input type="file" id="image" accept="image/*" required><br><br>
+
+      <button type="submit">Add Product</button>
+    </form>
+
+    <div id="message" style="margin-top: 15px;"></div>
+  </main>
+
+  <script>
+    const API = 'http://localhost:4000';
+
+    document.getElementById('product-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData();
+      formData.append('image', document.getElementById('image').files[0]);
+
+      // Upload image first
+      const uploadRes = await fetch(`${API}/api/products/upload`, {
+        method: 'POST',
+        body: formData
+      });
+
+      const uploadData = await uploadRes.json();
+      if (!uploadRes.ok) {
+        document.getElementById('message').innerText = '❌ Image upload failed.';
+        return;
+      }
+
+      // Now create the new product object
+      const product = {
+        title: document.getElementById('title').value,
+        price: parseFloat(document.getElementById('price').value),
+        description: document.getElementById('description').value,
+        image: uploadData.imageUrl
+      };
+
+      // Send to your product API (in real case, save to DB)
+      console.log('✅ Product Created:', product);
+      document.getElementById('message').innerText = '✅ Product added successfully (check console).';
+    });
+  </script>
+</body>
+</html>
